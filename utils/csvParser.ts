@@ -2,34 +2,80 @@ import { Flashcard } from '../types';
 import { createInitialProgress } from './srs';
 
 export const parseCSV = (content: string): Flashcard[] => {
-  const lines = content.split(/\r?\n/);
   const cards: Flashcard[] = [];
+  const rows: string[][] = [];
 
-  lines.forEach((line) => {
-    if (!line.trim()) return;
-    
-    // Simple CSV split by comma. 
-    // Ideally, a full parser handles quotes, but for this "simple" app, 
-    // we assume a reasonable format or handle basic split.
-    // To allow commas in HTML, we might need a smarter regex if the file isn't strictly simple.
-    // Let's assume standard "Front,Back" format.
-    // If the line contains a comma, we split on the *first* comma.
-    
-    const firstCommaIndex = line.indexOf(',');
-    if (firstCommaIndex === -1) return;
+  let currentField = '';
+  let currentRow: string[] = [];
+  let insideQuotes = false;
+  let i = 0;
 
-    const front = line.substring(0, firstCommaIndex).trim();
-    const back = line.substring(firstCommaIndex + 1).trim();
+  // Parse CSV character by character, respecting quotes
+  while (i < content.length) {
+    const char = content[i];
+    const nextChar = content[i + 1];
 
-    // Remove wrapping quotes if they exist (basic CSV sanitization)
-    const cleanFront = front.replace(/^"|"$/g, '').replace(/""/g, '"');
-    const cleanBack = back.replace(/^"|"$/g, '').replace(/""/g, '"');
+    if (char === '"') {
+      if (insideQuotes && nextChar === '"') {
+        // Escaped quote ("") inside quoted field
+        currentField += '"';
+        i += 2;
+        continue;
+      } else {
+        // Toggle quote state
+        insideQuotes = !insideQuotes;
+        i++;
+        continue;
+      }
+    }
 
-    if (cleanFront && cleanBack) {
+    if (!insideQuotes) {
+      if (char === ',') {
+        // Field separator
+        currentRow.push(currentField.trim());
+        currentField = '';
+        i++;
+        continue;
+      }
+
+      if (char === '\n' || (char === '\r' && nextChar === '\n')) {
+        // Row separator
+        currentRow.push(currentField.trim());
+        if (currentRow.some(field => field.length > 0)) {
+          rows.push(currentRow);
+        }
+        currentRow = [];
+        currentField = '';
+        i += (char === '\r' && nextChar === '\n') ? 2 : 1;
+        continue;
+      }
+    }
+
+    // Regular character
+    currentField += char;
+    i++;
+  }
+
+  // Handle last field and row
+  if (currentField || currentRow.length > 0) {
+    currentRow.push(currentField.trim());
+    if (currentRow.some(field => field.length > 0)) {
+      rows.push(currentRow);
+    }
+  }
+
+  // Convert rows to flashcards (expecting Front,Back format)
+  rows.forEach((row) => {
+    if (row.length < 2) return;
+
+    const front = row[0].trim();
+    const back = row[1].trim();
+
+    if (front && back) {
       cards.push({
         id: Math.random().toString(36).substring(2, 9),
-        front: cleanFront,
-        back: cleanBack,
+        front,
+        back,
         progress: createInitialProgress(),
       });
     }
