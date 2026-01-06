@@ -68,8 +68,9 @@ export const parseCSV = (content: string): Flashcard[] => {
   rows.forEach((row) => {
     if (row.length < 2) return;
 
-    const front = row[0].trim();
-    const back = row[1].trim();
+    // Convert newlines to <br> tags for HTML display
+    const front = row[0].trim().replace(/\n/g, '<br>');
+    const back = row[1].trim().replace(/\n/g, '<br>');
 
     if (front && back) {
       cards.push({
