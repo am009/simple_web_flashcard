@@ -1,0 +1,5 @@
+{
+  "name": "White Flashcards",
+  "description": "A clean, white-themed spaced repetition flashcard app with CSV import and detailed memory scheduling.",
+  "requestFramePermissions": []
+}
