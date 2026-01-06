@@ -5,8 +5,11 @@ import { saveDeck, getDeck } from './utils/storage';
 import { DeckList } from './components/DeckList';
 import { StudySession } from './components/StudySession';
 import { Deck } from './types';
+import { useLanguage } from './contexts/LanguageContext';
+import { LanguageSwitcher } from './components/LanguageSwitcher';
 
 function App() {
+  const { t } = useLanguage();
   const [activeDeck, setActiveDeck] = useState<Deck | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -122,8 +125,9 @@ function App() {
         <div className="max-w-4xl mx-auto px-4 flex items-center justify-between">
             <div className="flex items-center space-x-2 text-blue-600">
                 <Layers size={28} />
-                <h1 className="text-xl font-bold tracking-tight text-gray-900">White Flashcards</h1>
+                <h1 className="text-xl font-bold tracking-tight text-gray-900">{t.app.title}</h1>
             </div>
+            <LanguageSwitcher />
         </div>
       </header>
 
@@ -146,10 +150,11 @@ function App() {
           <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
             <Upload size={32} />
           </div>
-          <h2 className="text-xl font-semibold text-gray-800 mb-2">Upload Flashcard Deck</h2>
+          <h2 className="text-xl font-semibold text-gray-800 mb-2">{t.app.uploadTitle}</h2>
           <p className="text-gray-500 mb-6 max-w-sm mx-auto">
-            Click to upload a .CSV file or drag and drop here. 
-            Format: <code>Front,Back</code> (HTML allowed).
+            {t.app.uploadDescription}
+            <br />
+            {t.app.uploadHint}
           </p>
           <div className="flex justify-center gap-2 text-xs text-gray-400">
             <span className="flex items-center"><FileText size={12} className="mr-1"/> CSV Support</span>
@@ -160,7 +165,7 @@ function App() {
         {/* Divider */}
         <div className="flex items-center my-10">
             <div className="flex-grow border-t border-gray-200"></div>
-            <span className="px-4 text-gray-400 text-sm font-medium uppercase tracking-widest">Library</span>
+            <span className="px-4 text-gray-400 text-sm font-medium uppercase tracking-widest">{t.app.library}</span>
             <div className="flex-grow border-t border-gray-200"></div>
         </div>
 

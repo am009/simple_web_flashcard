@@ -3,6 +3,7 @@ import { Deck, Flashcard } from '../types';
 import { calculateNextReview, isCardDue } from '../utils/srs';
 import { saveDeck } from '../utils/storage';
 import { ArrowLeft, CheckCircle, XCircle, RotateCw } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface StudySessionProps {
   deck: Deck;
@@ -10,6 +11,7 @@ interface StudySessionProps {
 }
 
 export const StudySession: React.FC<StudySessionProps> = ({ deck, onExit }) => {
+  const { t } = useLanguage();
   const [dueCards, setDueCards] = useState<Flashcard[]>([]);
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -65,14 +67,14 @@ export const StudySession: React.FC<StudySessionProps> = ({ deck, onExit }) => {
         <div className="bg-green-100 p-4 rounded-full mb-4 text-green-600">
             <CheckCircle size={48} />
         </div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-2">All caught up!</h2>
-        <p className="text-gray-500 mb-8">There are no cards due for review in this deck right now.</p>
+        <h2 className="text-2xl font-bold text-gray-800 mb-2">{t.deck.allCaughtUp}</h2>
+        <p className="text-gray-500 mb-8">{t.app.noDecks}</p>
         <button
           onClick={onExit}
           className="flex items-center px-6 py-3 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 text-gray-700 font-medium transition-colors"
         >
           <ArrowLeft size={18} className="mr-2" />
-          Back to Dashboard
+          {t.study.backToLibrary}
         </button>
       </div>
     );
@@ -84,14 +86,14 @@ export const StudySession: React.FC<StudySessionProps> = ({ deck, onExit }) => {
         <div className="bg-blue-100 p-4 rounded-full mb-4 text-blue-600">
             <RotateCw size={48} />
         </div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-2">Session Complete!</h2>
-        <p className="text-gray-500 mb-8">You have reviewed {dueCards.length} cards.</p>
+        <h2 className="text-2xl font-bold text-gray-800 mb-2">{t.study.sessionComplete}</h2>
+        <p className="text-gray-500 mb-8">{t.study.reviewedCards.replace('{count}', dueCards.length.toString())}</p>
         <button
           onClick={onExit}
           className="flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 font-medium transition-colors"
         >
           <ArrowLeft size={18} className="mr-2" />
-          Back to Dashboard
+          {t.study.backToLibrary}
         </button>
       </div>
     );
@@ -104,9 +106,9 @@ export const StudySession: React.FC<StudySessionProps> = ({ deck, onExit }) => {
       {/* Header / Progress */}
       <div className="w-full flex justify-between items-center mb-6 text-sm text-gray-500">
         <button onClick={onExit} className="hover:text-gray-800 flex items-center">
-            <ArrowLeft size={16} className="mr-1"/> Exit
+            <ArrowLeft size={16} className="mr-1"/> {t.study.exit}
         </button>
-        <span>Card {currentCardIndex + 1} of {dueCards.length}</span>
+        <span>{t.study.cardProgress.replace('{current}', (currentCardIndex + 1).toString()).replace('{total}', dueCards.length.toString())}</span>
       </div>
 
       {/* Card Area */}
@@ -138,7 +140,7 @@ export const StudySession: React.FC<StudySessionProps> = ({ deck, onExit }) => {
                     className="absolute inset-0 w-full h-full flex items-end justify-center pb-8 bg-gradient-to-t from-white/50 to-transparent hover:from-white/80 transition-all cursor-pointer rounded-2xl outline-none focus:ring-2 ring-blue-500 ring-offset-2"
                 >
                     <span className="bg-gray-900 text-white px-6 py-2 rounded-full text-sm font-medium shadow-md">
-                        Show Answer
+                        {t.study.showAnswer}
                     </span>
                 </button>
             )}
@@ -154,20 +156,18 @@ export const StudySession: React.FC<StudySessionProps> = ({ deck, onExit }) => {
                     className="flex-1 flex flex-col items-center justify-center py-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition-colors"
                 >
                     <XCircle size={24} className="mb-1" />
-                    <span className="font-semibold">Forgot</span>
-                    <span className="text-xs opacity-75">Reset progress</span>
+                    <span className="font-semibold">{t.study.forgot}</span>
                 </button>
                 <button
                     onClick={() => handleResponse(true)}
                     className="flex-1 flex flex-col items-center justify-center py-4 rounded-xl bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 transition-colors"
                 >
                     <CheckCircle size={24} className="mb-1" />
-                    <span className="font-semibold">Remember</span>
-                    <span className="text-xs opacity-75">Next step</span>
+                    <span className="font-semibold">{t.study.remember}</span>
                 </button>
             </div>
         ) : (
-             <div className="text-gray-400 text-sm">Tap card to see answer</div>
+             <div className="text-gray-400 text-sm">{t.study.tapToSeeAnswer}</div>
         )}
       </div>
     </div>

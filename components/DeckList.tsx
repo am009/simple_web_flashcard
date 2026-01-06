@@ -3,6 +3,7 @@ import { Deck } from '../types';
 import { getAllDecks, deleteDeck } from '../utils/storage';
 import { isCardDue } from '../utils/srs';
 import { Trash2, Play, Clock } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface DeckListProps {
   onSelectDeck: (deck: Deck) => void;
@@ -10,6 +11,7 @@ interface DeckListProps {
 }
 
 export const DeckList: React.FC<DeckListProps> = ({ onSelectDeck, refreshTrigger }) => {
+  const { t } = useLanguage();
   const [decks, setDecks] = useState<Deck[]>([]);
 
   useEffect(() => {
@@ -18,7 +20,7 @@ export const DeckList: React.FC<DeckListProps> = ({ onSelectDeck, refreshTrigger
 
   const handleDelete = (e: React.MouseEvent, name: string) => {
     e.stopPropagation();
-    if (confirm(`Are you sure you want to delete "${name}"?`)) {
+    if (confirm(t.deck.confirmDelete)) {
         deleteDeck(name);
         setDecks(getAllDecks());
     }
@@ -27,7 +29,7 @@ export const DeckList: React.FC<DeckListProps> = ({ onSelectDeck, refreshTrigger
   if (decks.length === 0) {
     return (
       <div className="text-center py-10 text-gray-400">
-        <p>No history found. Upload a CSV to start.</p>
+        <p>{t.app.noDecks}</p>
       </div>
     );
   }
@@ -50,22 +52,22 @@ export const DeckList: React.FC<DeckListProps> = ({ onSelectDeck, refreshTrigger
                 <h4 className="font-bold text-gray-800 truncate text-lg">{deck.name}</h4>
                 <div className="text-sm text-gray-500 flex items-center mt-1">
                   <Clock size={14} className="mr-1" />
-                  <span>Last studied: {new Date(deck.lastModified).toLocaleDateString()}</span>
+                  <span>{t.deck.lastStudied}: {new Date(deck.lastModified).toLocaleDateString()}</span>
                   <span className="mx-2">•</span>
-                  <span>{totalCount} cards</span>
+                  <span>{totalCount} {t.deck.cards}</span>
                 </div>
               </div>
               
               <div className="flex items-center gap-4">
                  <div className={`flex flex-col items-end ${dueCount > 0 ? 'text-blue-600' : 'text-green-600'}`}>
                     <span className="text-2xl font-bold leading-none">{dueCount}</span>
-                    <span className="text-xs uppercase font-semibold tracking-wider">Due</span>
+                    <span className="text-xs uppercase font-semibold tracking-wider">{t.deck.dueCards}</span>
                  </div>
 
                  <button
                     onClick={(e) => handleDelete(e, deck.name)}
                     className="p-2 text-gray-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
-                    title="Delete Deck"
+                    title={t.deck.delete}
                  >
                     <Trash2 size={18} />
                  </button>
