@@ -117,7 +117,7 @@ export const StudySession: React.FC<StudySessionProps> = ({ deck, onExit }) => {
             className="w-full bg-white rounded-2xl shadow-lg border border-gray-100 min-h-[400px] flex flex-col items-center justify-center p-8 md:p-12 text-center transition-all duration-300"
         >
             {/* Front Content */}
-            <div className="prose prose-lg max-w-none text-gray-800">
+            <div className="prose prose-xl max-w-none text-black">
                  <div dangerouslySetInnerHTML={{ __html: card.front }} />
             </div>
 
@@ -128,7 +128,7 @@ export const StudySession: React.FC<StudySessionProps> = ({ deck, onExit }) => {
 
             {/* Back Content (Only visible if flipped) */}
             {isFlipped && (
-                 <div className="prose prose-lg max-w-none text-gray-800 animate-in fade-in slide-in-from-bottom-4 duration-300">
+                 <div className="prose prose-xl max-w-none text-black animate-in fade-in slide-in-from-bottom-4 duration-300">
                     <div dangerouslySetInnerHTML={{ __html: card.back }} />
                  </div>
             )}
