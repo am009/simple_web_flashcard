@@ -7,6 +7,7 @@ import { StudySession } from './components/StudySession';
 import { Deck } from './types';
 import { useLanguage } from './contexts/LanguageContext';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
+import Base64 from './utils/base64';
 
 function App() {
   const { t } = useLanguage();
@@ -27,13 +28,12 @@ function App() {
       if (existingDeck) {
         // If found locally, open it immediately and ignore data param
         setActiveDeck(existingDeck);
-        window.history.replaceState({}, document.title, window.location.pathname);
       } else if (data) {
         // 2. If not found locally, import from data parameter
         try {
           // Handle cases where '+' in base64 might have been decoded as space by URLSearchParams if not properly encoded
-          // However, standard flow assumes correct encoding. 
-          const decoded = atob(data);
+          // However, standard flow assumes correct encoding.
+          const decoded = Base64.decode(data);
           const cards = parseCSV(decoded);
           
           if (cards.length > 0) {
@@ -45,8 +45,6 @@ function App() {
             saveDeck(newDeck);
             setRefreshTrigger(prev => prev + 1);
             setActiveDeck(newDeck);
-            // Clean URL
-            window.history.replaceState({}, document.title, window.location.pathname);
           }
         } catch (e) {
           console.error(e);
